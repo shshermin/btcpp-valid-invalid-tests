@@ -1,0 +1,76 @@
+<Root BTCPP_format="4" main_tree_to_execute="APTree"> <!-- EID13 & EID15 -->
+  <BehaviorTree ID="BTCPP">
+    <Sequence name="main">
+      <Fallback>
+      <ContextSetter object="plate2" loc_pick="fp1" loc_place="pr1" robot="r1">  <!-- EID6 -->
+        <Sequence name="HandlePlate"> <!-- EID3 -->
+              <PickUpHL name="PickUpPlate2"  location="{location_pick_target}" robot="{robot_target}"  object="{object_target}" /> <!-- EID12 -->
+              <PickUpHL name="PickUpPlate2" object="{object_target}"  robot="{robot_target}" /> <!-- EID2 & EID16 -->
+            </Sequence>
+          </ContextSetter>
+      </Fallback>
+      <PlanningService name="MyPddlPlanner1" planner="Enhsp2"> <!-- EID17 -->
+        <RetryAfterFailure name="RetryAfterPlanner" num_attempts="3"> <!-- EID4 -->
+        <Fallback >
+          <Parallel name="BeamPlacement"> <!-- EID18 -->
+            <ContextSetter object="column1" loc_pick="position3" loc_place="pr1" robot="robot1"> <!-- EID10 -->
+              <Sequence>
+              <Sequence name="HandleBeam1">
+                <PlaceHL name="PlaceBeam1" object="{object_target}" location="{location_place_targt}" robot="{robot_target}"/> <!-- EID7 -->
+                <PickUpHL name="PickUpBeam1" object="{object_target}" location="{location_pick_target}" robot="{robot_target}"/> <!-- EID19 -->
+              </Sequence>
+              </Sequence>
+              <Pass name="ExtraChildUnderDecorator"/> <!-- EID5 -->
+            </ContextSetter>
+            <ContextSetter object="vg1" loc_pick="fp3" loc_place="pr2" robot="robot1"> <!-- EID8 -->
+              <Sequence name="HandleBeam2">
+                <PickUpHL name="PickUpBeam2" object="{object_target}" location="{location_pick_target}" robot="{robot_target}"/> 
+                <PlaceHL name="PlaceBeam2" object="{object_target}" location="{location_place_target}" robot="{robot_target}"> <!-- EID1 -->
+                  <Pass name="PlaceBeam2Child"/> <!-- EID9 -->
+                </PlaceHL>
+              </Sequence>
+            </ContextSetter>
+          </Parallel>
+          <DynamicSubtree name="BeamReplan">
+            <Pass name="NoopBeam" type="SIGNaL"/>  <!-- EID14 -->
+          </DynamicSubtree>
+        </Fallback>
+        </RetryAfterFailure>
+      </PlanningService>
+    </Sequence>
+  </BehaviorTree>
+
+    <!-- Runtime-loaded alternates via DynamicSubtree; define later or load at runtime -->
+
+  <TreeNodesModel>
+    <Decorator ID="RetryAfterFailure">
+      <input_port name="num_attempts" description="Number of retry attempts"/>
+    </Decorator>
+    <Decorator ID="PlanningService">
+      <input_port name="planner" description="Planner identifier"/>
+    </Decorator>
+    <Decorator ID="DynamicSubtree">
+      <input_port name="tree_id" description="BehaviorTree ID to load at runtime"/>
+      <input_port name="tree_xml" description="Inline XML of the plan to load at runtime"/>
+    </Decorator>
+    <Action ID="Pass">
+      <input_port name="type"/>
+    </Action>
+    <Decorator ID="ContextSetter">
+      <input_port name="object"/>
+      <input_port name="loc_pick"/>
+      <input_port name="loc_place"/>
+      <input_port name="robot"/>
+    </Decorator>
+    <Action ID="PickUpHL">
+      <input_port name="object"/>
+      <input_port name="location"/>
+      <input_port name="robot"/>
+    </Action>
+    <Action ID="PlaceHL">
+      <input_port name="object"/>
+      <input_port name="location"/>
+      <input_port name="robot"/>
+    </Action>
+  </TreeNodesModel>
+</root>

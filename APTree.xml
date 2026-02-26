@@ -1,0 +1,69 @@
+<root BTCPP_format="4" main_tree_to_execute="APTree">
+  <BehaviorTree ID="APTree">
+    <Sequence name="mainnode">
+      <PlanningService name="mypddlplanner1" planner="Enhsp1">
+        <Fallback name="plate_fallback">
+          <ContextSetter object="plate1" loc_pick="fp1" loc_place="pr1" robot="r1">
+            <Sequence name="plateseq">
+              <PickUpHL name="pickup1" object="{object_target}" location="{location_pick_target}" robot="{robot_target}"/>
+              <PlaceHL name="placeBeam1" object="{object_target}" location="{location_place_target}" robot="{robot_target}"/>
+            </Sequence>
+          </ContextSetter>
+          <DynamicSubtree name="plate_replan">
+            <Pass name="noop_plate"/>
+          </DynamicSubtree>
+        </Fallback>
+      </PlanningService>
+      <PlanningService name="mypddlplanner1" planner="Enhsp2">
+        <Fallback name="beam_fallback">
+          <Sequence name="bemasseq">
+            <ContextSetter object="beam1" loc_pick="position3" loc_place="pr1" robot="robot1">
+              <Sequence name="beam1_seq">
+                <PickUpHL name="pickuphl2" object="{object_target}" location="{location_pick_target}" robot="{robot_target}"/>
+                <PlaceHL name="placehl3_beam1" object="{object_target}" location="{location_place_target}" robot="{robot_target}"/>
+              </Sequence>
+            </ContextSetter>
+            <ContextSetter object="beam2" loc_pick="fp3" loc_place="pr2" robot="robot1">
+              <Sequence name="beam2_seq">
+                <PickUpHL name="pickuphl3" object="{object_target}" location="{location_pick_target}" robot="{robot_target}"/>
+                <PlaceHL name="placehl3_beam2" object="{object_target}" location="{location_place_target}" robot="{robot_target}"/>
+              </Sequence>
+            </ContextSetter>
+          </Sequence>
+          <DynamicSubtree name="beam_replan">
+            <Pass name="noop_beam"/>
+          </DynamicSubtree>
+        </Fallback>
+      </PlanningService>
+    </Sequence>
+  </BehaviorTree>
+
+    <!-- Runtime-loaded alternates via DynamicSubtree; define later or load at runtime -->
+
+  <TreeNodesModel>
+    <Decorator ID="PlanningService">
+      <input_port name="planner" description="Planner identifier"/>
+    </Decorator>
+    <Decorator ID="DynamicSubtree">
+      <input_port name="tree_id" description="BehaviorTree ID to load at runtime"/>
+      <input_port name="tree_xml" description="Inline XML of the plan to load at runtime"/>
+    </Decorator>
+    <Action ID="Pass"/>
+    <Decorator ID="ContextSetter">
+      <input_port name="object"/>
+      <input_port name="loc_pick"/>
+      <input_port name="loc_place"/>
+      <input_port name="robot"/>
+    </Decorator>
+    <Action ID="PickUpHL">
+      <input_port name="object"/>
+      <input_port name="location"/>
+      <input_port name="robot"/>
+    </Action>
+    <Action ID="PlaceHL">
+      <input_port name="object"/>
+      <input_port name="location"/>
+      <input_port name="robot"/>
+    </Action>
+  </TreeNodesModel>
+</root>
